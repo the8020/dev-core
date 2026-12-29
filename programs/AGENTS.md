@@ -14,7 +14,10 @@ Parent DOX: [dev-core DOX](../AGENTS.md).
 # Local Contracts
 
 - Command programs are hidden, receive raw strings, and use typed kernel
-  development operations through `../src/commands.ts`.
+  development operations with shared parsing in `../src/commands.ts`. Only
+  `activate-run` imports the publication policy in `../src/development.ts`;
+  sandbox and preview commands must not load its profile and localization
+  dependencies on every Worker start.
 - Keep Git, private overlay state, sandbox lifecycle, and activation
   implementation in the kernel.
 

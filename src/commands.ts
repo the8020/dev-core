@@ -1,9 +1,10 @@
-import { development } from "./development.ts";
-import { AdminCommandError } from "@the8020/kernel";
+import { AdminCommandError, kernel } from "@the8020/kernel";
 import {
   parseCommandArguments,
   requiredCommandArgument,
 } from "/p/the8020/packages/commands.ts";
+
+const { development } = kernel;
 
 export function imageStatus() {
   return development.imageStatus().then((image) => ({ image }));
@@ -42,7 +43,7 @@ export function sandboxAction(action: string, args: string[]) {
   );
 }
 
-function activationInput(args: string[], requireMessage: boolean) {
+export function activationInput(args: string[], requireMessage: boolean) {
   const parsed = parseCommandArguments(args, {
     booleans: ["schema"],
     values: [
@@ -88,9 +89,4 @@ function activationInput(args: string[], requireMessage: boolean) {
 export function activationPreview(...args: string[]) {
   return development.activate.preview(activationInput(args, false))
     .then((preview) => ({ preview }));
-}
-
-export function activationRun(...args: string[]) {
-  return development.activate.run(activationInput(args, true))
-    .then((activation) => ({ activation }));
 }

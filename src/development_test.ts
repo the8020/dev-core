@@ -4,6 +4,9 @@ import {
   type KernelInvoke,
   kernelInvokeSymbol,
 } from "@the8020/kernel";
+import activate from "../programs/activate-run/program.ts";
+import preview from "../programs/activate-preview/program.ts";
+import shell from "../programs/sandbox-shell/program.ts";
 import { development } from "./development.ts";
 import {
   defaultConfiguration,
@@ -85,6 +88,26 @@ Deno.test("sandbox access and activation follow separate policies", async () => 
         }
       }
     }
+    override = "false";
+    calls.length = 0;
+    await shell("admin", "--command", "pwd");
+    await preview("admin");
+    assertEquals(calls, [
+      "development.sandbox.shell",
+      "development.activate.preview",
+    ]);
+    await assertRejects(
+      () => activate("admin", "--message", "Repair"),
+      Error,
+      "Sandbox activation",
+    );
+    assertEquals(calls.includes("development.activate.run"), false);
+    override = "auto";
+    role = "development";
+    await activate("admin", "--message", "Repair");
+    assertEquals(calls.includes("database.execute"), true);
+    assertEquals(calls.includes("development.activate.run"), true);
+    role = "production";
     override = "invalid";
     await assertRejects(
       () => development.activate.run(activation),
